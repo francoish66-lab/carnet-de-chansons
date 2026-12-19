@@ -139,8 +139,20 @@ def fix_cline(x):
 
 BASSP = re.compile(r"\{([A-G][#b]?[^{}/()]*)\(B([A-G][#b]?)\)\}")
 
+def _clean(x):
+    x = BASSP.sub(r"{\1/\2}", x)
+    return re.sub(r"\{([^}]*--[^}]*)\}", r"\1", x)
+
 def process(body):
-    return [l[0] + BASSP.sub(r"{\1/\2}", l[1:]) if l != 'b' else l for l in _process(body)]
+    out = []
+    for l in _process(body):
+        if l == 'b':
+            out.append(l); continue
+        x = _clean(l[1:])
+        if l[0] == 'c' and '{' not in x and re.search(r"-{4,}", x):
+            out.append('t' + x); continue
+        out.append(l[0] + x)
+    return out
 
 def _process(body):
     embed = strong_lines(body) >= 2

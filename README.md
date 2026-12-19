@@ -21,6 +21,18 @@ Elle peut aussi être publiée avec GitHub Pages (Settings → Pages → branche
 Raccourcis clavier : `+` et `-` pour transposer, espace pour lancer ou arrêter le défilement,
 `↑` et `↓` pour la vitesse, `/` pour la recherche.
 
+## Corrections
+
+Le bouton **✎ Corriger** d'une chanson ouvre un éditeur (titre, artiste, capo, paroles et accords en texte,
+avec aperçu). Une correction est d'abord enregistrée dans le navigateur (« Corrigée sur cet appareil »).
+Le bouton **Mes corrections** permet de l'exporter ; une fois ajoutée à `corrections.json`, elle s'applique
+pour tout le monde.
+
+`corrections.json` : `{"corrections": {"<artiste>|<titre>|<fichier source>": {"t", "a", "capo", "text"}}}`.
+La clé utilise l'artiste et le titre d'origine (normalisés : minuscules, sans accents) et le premier
+fichier source de la version. Les corrections sont appliquées par la page par-dessus `songs.json`,
+elles restent donc valables après une nouvelle extraction (tant que le titre et l'artiste d'origine ne changent pas).
+
 ## Régénérer `songs.json`
 
 Les scripts du dossier `scripts/` transforment les fichiers de tablatures en `songs.json`.
