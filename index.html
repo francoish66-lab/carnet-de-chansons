@@ -380,7 +380,11 @@ $('mycorr').onclick=()=>{
 };
 $('cclose').onclick=()=>$('cdlg').close();
 $('ccopy').onclick=async()=>{const t=$('cexp');try{await navigator.clipboard.writeText(t.value);$('cmsg').textContent='Copié.'}catch(e){t.focus();t.select();try{document.execCommand('copy');$('cmsg').textContent='Copié.'}catch(e2){$('cmsg').textContent='Sélectionnez le texte et copiez-le (Ctrl+C).'}}};
-$('cdl').onclick=()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([exportText()],{type:'application/json'}));a.download='corrections-carnet.json';document.body.append(a);a.click();a.remove();$('cmsg').textContent='Fichier téléchargé.'}catch(e){$('cmsg').textContent='Téléchargement impossible ici : utilisez « Copier le texte ».'}};
+let dlNs;const dlUse=window.claude&&typeof window.claude.use=='function'?window.claude.use('downloads').then(n=>dlNs=n).catch(()=>dlNs=null):null;
+$('cdl').onclick=async()=>{
+ if(dlUse){if(dlNs===undefined)await dlUse;if(dlNs){try{await dlNs.save({filename:'corrections-carnet.json',data:exportText()});$('cmsg').textContent='Fichier enregistré.'}catch(e){$('cmsg').textContent='Téléchargement annulé ou refusé : utilisez « Copier le texte ».'}return}
+  $('cmsg').textContent='Téléchargement indisponible ici : utilisez « Copier le texte ».';return}
+ try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([exportText()],{type:'application/json'}));a.download='corrections-carnet.json';document.body.append(a);a.click();a.remove();$('cmsg').textContent='Fichier téléchargé.'}catch(e){$('cmsg').textContent='Téléchargement impossible ici : utilisez « Copier le texte ».'}};
 function hot(){window.claude?.hot?.snapshot?.(()=>({q:$('q').value,mode,id:cur?cur.id:null}))}
 async function load(){
  const r=await fetch('songs.json');const tot=+r.headers.get('content-length')||2900000;const rd=r.body.getReader();let got=0,chunks=[];
