@@ -1,1 +1,46 @@
-# carnet-de-chansons
+# Carnet de chansons
+
+Interface pour rechercher et afficher des tablatures de guitare : paroles avec les accords au-dessus
+(notation anglaise), transposition par demi-ton et défilement automatique à vitesse réglable.
+
+## Utiliser l'interface
+
+- `index.html` : la page.
+- `songs.json` : toutes les chansons (783 titres), chargées par la page.
+
+La page charge `songs.json` avec `fetch`, elle ne marche donc pas en double-cliquant le fichier.
+Il faut la servir par HTTP :
+
+```sh
+python3 -m http.server 8000
+# puis ouvrir http://localhost:8000
+```
+
+Elle peut aussi être publiée avec GitHub Pages (Settings → Pages → branche `main`, dossier racine).
+
+Raccourcis clavier : `+` et `-` pour transposer, espace pour lancer ou arrêter le défilement,
+`↑` et `↓` pour la vitesse, `/` pour la recherche.
+
+## Régénérer `songs.json`
+
+Les scripts du dossier `scripts/` transforment les fichiers de tablatures en `songs.json`.
+Ils lisent un dossier de travail (variable `CARNET_WORK`, par défaut le dossier courant) qui contient :
+
+- `conv/<id>.txt` : chaque fichier converti en texte UTF-8
+  (`soffice --headless --convert-to "txt:Text (encoded):UTF8"` pour .doc/.docx,
+  `pdftotext -layout` pour les PDF, export texte pour les Google Docs) ;
+- `txt/compil.txt` et `txt/compil_ambiance_gdoc.txt` : les deux recueils ;
+- `map.json` : `{ "<id>": { "path": ..., "title": ..., "mime": ... } }`.
+
+```sh
+cd dossier-de-travail
+python3 /chemin/vers/scripts/build.py      # découpe en chansons → songs_raw.json
+python3 /chemin/vers/scripts/finalize.py   # nettoie, dédoublonne → songs.json
+cp songs.json /chemin/vers/carnet-de-chansons/
+```
+
+- `chords.py` : reconnaissance des accords (anglais et français) et conversion en notation anglaise.
+- `split.py`, `build.py` : lecture des fichiers et découpage en chansons.
+- `overrides.py` : corrections manuelles des titres et des artistes.
+- `propfix.py` : recalage des accords décalés par une police à largeur variable.
+- `finalize.py` : nettoyage, détection du capo, regroupement des doublons.
