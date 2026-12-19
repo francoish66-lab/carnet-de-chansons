@@ -140,6 +140,7 @@ function tr1(ch,k,flat){
  const m=ch.match(/^([A-G])([#b]?)(.*)$/);if(!m)return ch;
  let rest=m[3],bass='';const bm=rest.match(/^(.*)\/([A-G][#b]?)$/);
  if(bm){rest=bm[1];bass='/'+nm(IDX[bm[2]]+k,flat)}
+ rest=rest.replace(/\((add|B)?([A-G][#b]?)(\d*)\)/g,(z,p,n,d)=>'('+(p||'')+nm(IDX[n]+k,flat)+d+')');
  return nm(IDX[m[1]+m[2]]+k,flat)+rest+bass;
 }
 function songFlat(s){

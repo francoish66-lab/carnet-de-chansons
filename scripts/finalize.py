@@ -119,6 +119,12 @@ for s in raw:
         continue
     out.append({'a': canon_artist(artist), 't': nice_title(title), 'src': s['src'], 'capo': capo, 'n': nch, 'b': body})
 
+import embed
+embed.build_vocab([s['b'] for s in out])
+for s in out:
+    s['b'] = embed.process(s['b'])
+    s['n'] = sum(x.count('{') for x in s['b'])
+
 # ---- dedupe ----
 def words(b):
     return set(w for x in b if x[0] == 'l' for w in key(re.sub(r"\{[^}]*\}", " ", x[1:])).split() if len(w) > 2)

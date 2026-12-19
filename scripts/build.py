@@ -206,9 +206,20 @@ def mark_chords(line, chords_cols):
     pieces.append(s[last:])
     return ''.join(pieces)
 
+AMB = {'A','E','Si','SI','La','LA','Do','DO','Mi','MI','Fa','FA','Sol','SOL','Re','RE','Ré','RÉ'}
+
 def lead_split(l, minrest=2):
     ms = list(re.finditer(r"\S+", l))
     k = 0
+    if ms:
+        t0 = ms[0].group(0)
+        if t0.strip('[](),.:;') in AMB:
+            if t0 != t0.strip('[](),.:;') and not (t0.startswith('[') or t0.startswith('(')):
+                return None
+            gap = l[ms[0].end():ms[1].start()] if len(ms) > 1 else '  '
+            nxt = classify_token(ms[1].group(0)) if len(ms) > 1 else None
+            if len(gap) < 2 and not (nxt and nxt[0] in ('en', 'fr')):
+                return None
     for m in ms[:3]:
         c = classify_token(m.group(0))
         if c and c[0] in ('en', 'fr'):

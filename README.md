@@ -42,5 +42,6 @@ cp songs.json /chemin/vers/carnet-de-chansons/
 - `chords.py` : reconnaissance des accords (anglais et français) et conversion en notation anglaise.
 - `split.py`, `build.py` : lecture des fichiers et découpage en chansons.
 - `overrides.py` : corrections manuelles des titres et des artistes.
+- `embed.py` : accords glissés dans les paroles (« par Am ti » → accord au-dessus de « parti »), notations rares (Em(7), Ab add9, C(BG)…).
 - `propfix.py` : recalage des accords décalés par une police à largeur variable.
 - `finalize.py` : nettoyage, détection du capo, regroupement des doublons.
