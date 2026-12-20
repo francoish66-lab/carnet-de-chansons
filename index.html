@@ -100,6 +100,13 @@ dialog::backdrop{background:rgba(20,10,12,.55)}
 .dlg p{margin:0;color:var(--mute);font-size:14px}
 .dlg ul{margin:0;padding-left:20px;max-height:180px;overflow:auto}
 .dlg textarea{width:100%;height:180px;font:12px/1.35 "JetBrains Mono",monospace;border:1.5px solid var(--line);border-radius:10px;padding:8px;background:var(--chip);color:var(--ink)}
+.trow{display:flex;align-items:flex-start;gap:12px}
+.favb{flex:none;width:48px;height:48px;margin-top:2px;border-radius:12px;border:1.5px solid var(--line);background:var(--chip);color:var(--redk);font-size:26px;line-height:1}
+.favb[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#7a4a00}
+.modes .favm{border-color:var(--acc);color:#fff}
+.modes .favm[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#1c1416}
+.it .st{color:#d99a00;margin-inline-start:6px;font-size:13px}
+.it[aria-current=true] .st{color:var(--acc)}
 @media(max-width:1000px){.ework{grid-template-columns:1fr}.edit textarea{height:50vh}.eprev{height:auto;max-height:50vh}}
 @media(max-width:820px){
  .app{grid-template-columns:1fr}
@@ -119,7 +126,7 @@ dialog::backdrop{background:rgba(20,10,12,.55)}
   <div class="brand"><h1>Mon carnet de chansons</h1></div>
   <div class="search"><input id="q" type="search" placeholder="Titre ou artiste…" autocomplete="off" aria-label="Rechercher un titre ou un artiste"></div>
   <div class="modes" role="group" aria-label="Rechercher dans">
-   <button data-m="all" aria-pressed="true">Tout</button><button data-m="t" aria-pressed="false">Titre</button><button data-m="a" aria-pressed="false">Artiste</button>
+   <button data-m="all" aria-pressed="true">Tout</button><button data-m="t" aria-pressed="false">Titre</button><button data-m="a" aria-pressed="false">Artiste</button><button class="favm" id="favm" aria-pressed="false" title="Afficher seulement mes favoris">★ Favoris</button>
   </div>
   <div class="count" id="count">Chargement…</div>
   <button class="corrb" id="mycorr" hidden>✎ Mes corrections</button>
@@ -129,7 +136,7 @@ dialog::backdrop{background:rgba(20,10,12,.55)}
   <div class="load" id="load"><div>Chargement des chansons…<div class="bar"><i id="pb"></i></div></div></div>
   <div class="head">
    <button class="back" id="back">← Liste des chansons</button>
-   <h2 id="ti">Choisissez une chanson</h2>
+   <div class="trow"><h2 id="ti">Choisissez une chanson</h2><button class="favb" id="favb" hidden aria-pressed="false" title="Ajouter aux favoris (touche F)" aria-label="Ajouter aux favoris">☆</button></div>
    <div class="meta" id="meta"></div>
   </div>
   <div class="tools" id="tools" hidden>
@@ -163,7 +170,7 @@ dialog::backdrop{background:rgba(20,10,12,.55)}
    <div class="ebar"><button class="btn pri" id="esave">Enregistrer</button><button class="btn" id="ecancel">Annuler</button><button class="btn" id="erevert" hidden>Annuler ma correction</button><span id="emsg"></span></div>
   </div>
   <div class="chords" id="chl"></div>
-  <div class="sheet" id="sheet"><div class="empty" id="empty"><h2>Cherchez, choisissez, jouez.</h2><p>Tapez un titre ou un nom d'artiste à gauche. Chaque chanson s'affiche avec ses accords en notation anglaise, transposable demi-ton par demi-ton, avec défilement automatique.</p><p>Raccourcis : <b>+</b> / <b>−</b> transposer, <b>espace</b> défilement, <b>↑</b> / <b>↓</b> vitesse.</p></div><div class="song" id="song"></div></div>
+  <div class="sheet" id="sheet"><div class="empty" id="empty"><h2>Cherchez, choisissez, jouez.</h2><p>Tapez un titre ou un nom d'artiste à gauche. Chaque chanson s'affiche avec ses accords en notation anglaise, transposable demi-ton par demi-ton, avec défilement automatique.</p><p>Raccourcis : <b>+</b> / <b>−</b> transposer, <b>espace</b> défilement, <b>↑</b> / <b>↓</b> vitesse, <b>F</b> favori.</p></div><div class="song" id="song"></div></div>
  </main>
 </div>
 <dialog id="cdlg"><div class="dlg">
@@ -179,7 +186,7 @@ dialog::backdrop{background:rgba(20,10,12,.55)}
 const $=id=>document.getElementById(id);
 const SH=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'],FL=['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
 const IDX={C:0,'B#':0,'C#':1,Db:1,D:2,'D#':3,Eb:3,E:4,Fb:4,F:5,'E#':5,'F#':6,Gb:6,G:7,'G#':8,Ab:8,A:9,'A#':10,Bb:10,B:11,Cb:11};
-let DB=[],cur=null,ver=0,mode='all',st={tr:{},acc:{},fs:16,sp:6,last:null};
+let DB=[],cur=null,ver=0,mode='all',favOnly=false,st={tr:{},acc:{},fs:16,sp:6,last:null,fav:[]};
 try{Object.assign(st,JSON.parse(localStorage.getItem('carnet')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('carnet',JSON.stringify(st))}catch(e){}};
 const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -231,7 +238,7 @@ function drawMeta(){
 }
 function openSong(s,push=true){
  cur=s;ver=0;stop();$('empty').hidden=true;$('tools').hidden=false;
- closeEdit();drawMeta();
+ closeEdit();drawMeta();updFav();
  $('verw').hidden=s.v.length<2;$('ver').innerHTML=s.v.map((v,i)=>'<option value="'+i+'">'+(i+1)+' — '+esc(v.src[0])+'</option>').join('');
  drawSong();$('sheet').scrollTop=0;st.last=s.id;save();
  document.querySelectorAll('.it[aria-current=true]').forEach(e=>e.removeAttribute('aria-current'));
@@ -261,10 +268,17 @@ $('sheet').addEventListener('wheel',()=>{lastT=0},{passive:true});
 addEventListener('keydown',e=>{if(e.target.tagName=='INPUT'&&e.target.type!='range'||e.target.tagName=='SELECT'||e.target.tagName=='TEXTAREA'||document.body.classList.contains('editing'))return;
  if(e.key==' '){e.preventDefault();raf?stop():start()}else if(e.key=='+'||e.key=='='){trans(1)}else if(e.key=='-'){trans(-1)}
  else if(e.key=='ArrowUp'&&raf){e.preventDefault();setSp(st.sp+1)}else if(e.key=='ArrowDown'&&raf){e.preventDefault();setSp(st.sp-1)}
- else if(e.key=='/'){e.preventDefault();$('q').focus()}});
+ else if(e.key=='/'){e.preventDefault();$('q').focus()}else if(e.key=='f'||e.key=='F'){toggleFav()}});
 // search
-function setMode(m){mode=m;document.querySelectorAll('.modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m==m))}
-document.querySelectorAll('.modes button').forEach(b=>b.onclick=()=>{setMode(b.dataset.m);filter();hot()});
+function setMode(m){mode=m;document.querySelectorAll('.modes button[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m==m))}
+document.querySelectorAll('.modes button[data-m]').forEach(b=>b.onclick=()=>{setMode(b.dataset.m);filter();hot()});
+const fkey=s=>norm(s.oa||'')+'|'+norm(s.ot);
+const isFav=s=>st.fav.includes(fkey(s));
+function updFav(){const n=st.fav.filter(k=>DB.some(s=>fkey(s)==k)).length;$('favm').textContent='★ Favoris'+(n?' ('+n+')':'');$('favm').setAttribute('aria-pressed',favOnly);
+ if(cur){const f=isFav(cur);$('favb').hidden=false;$('favb').textContent=f?'★':'☆';$('favb').setAttribute('aria-pressed',f);$('favb').title=f?'Retirer des favoris (touche F)':'Ajouter aux favoris (touche F)';$('favb').setAttribute('aria-label',$('favb').title)}}
+function toggleFav(){if(!cur)return;const k=fkey(cur);st.fav=isFav(cur)?st.fav.filter(x=>x!=k):[...st.fav,k];save();updFav();filter()}
+$('favb').onclick=toggleFav;
+$('favm').onclick=()=>{favOnly=!favOnly;filter();updFav();hot();if(favOnly&&innerWidth<=820)document.body.classList.remove('view-song')};
 function hl(txt,q){if(!q)return esc(txt);const n=norm(txt),i=n.indexOf(q);if(i<0)return esc(txt);
  // map normalized index back approximately via accent-stripped string of same length
  const plain=txt.normalize('NFD').replace(/[\u0300-\u036f]/g,'');let a=-1,cnt=0;const low=plain.toLowerCase();a=low.indexOf(q.split(' ')[0]);
@@ -272,15 +286,15 @@ function hl(txt,q){if(!q)return esc(txt);const n=norm(txt),i=n.indexOf(q);if(i<0
 let shown=[];
 function filter(){
  const q=norm($('q').value),w=q.split(' ').filter(Boolean);
- shown=DB.filter(s=>{if(!w.length)return true;const hay=mode=='t'?s.nt:mode=='a'?s.na:s.na+' '+s.nt;return w.every(x=>hay.includes(x))});
+ shown=DB.filter(s=>{if(favOnly&&!isFav(s))return false;if(!w.length)return true;const hay=mode=='t'?s.nt:mode=='a'?s.na:s.na+' '+s.nt;return w.every(x=>hay.includes(x))});
  if(mode=='t'||(w.length&&mode=='all'&&shown.length<60))shown=[...shown].sort((a,b)=>a.nt.localeCompare(b.nt));
  const byA=!(mode=='t'||(w.length&&mode=='all'&&shown.length<60));
  let h='',g=null;
  for(const s of shown){
   if(byA){const ga=s.a||'Artiste inconnu';if(ga!==g){g=ga;h+='<div class="grp">'+esc(ga)+'</div>'}}
-  h+='<button class="it" role="listitem" data-i="'+s.id+'"'+(cur&&cur.id==s.id?' aria-current="true"':'')+'><b>'+hl(s.t,mode=='a'?'':q)+'</b>'+(byA?'':'<small>'+hl(s.a||'Artiste inconnu',mode=='t'?'':q)+'</small>')+'</button>';
+  h+='<button class="it" role="listitem" data-i="'+s.id+'"'+(cur&&cur.id==s.id?' aria-current="true"':'')+'><b>'+hl(s.t,mode=='a'?'':q)+(isFav(s)?'<span class="st" aria-label="favori">★</span>':'')+'</b>'+(byA?'':'<small>'+hl(s.a||'Artiste inconnu',mode=='t'?'':q)+'</small>')+'</button>';
  }
- $('list').innerHTML=h||'<div class="empty">Aucune chanson ne correspond.</div>';
+ $('list').innerHTML=h||(favOnly&&!st.fav.length?'<div class="empty">Aucun favori pour l\'instant. Ouvrez une chanson et touchez l\'étoile ☆ à côté de son titre pour l\'ajouter.</div>':'<div class="empty">Aucune chanson ne correspond.</div>');
  const na=new Set(shown.map(s=>s.a)).size;
  $('count').textContent=shown.length+' chanson'+(shown.length>1?'s':'')+' · '+na+' artiste'+(na>1?'s':'');
 }
@@ -385,7 +399,7 @@ $('cdl').onclick=async()=>{
  if(dlUse){if(dlNs===undefined)await dlUse;if(dlNs){try{await dlNs.save({filename:'corrections-carnet.json',data:exportText()});$('cmsg').textContent='Fichier enregistré.'}catch(e){$('cmsg').textContent='Téléchargement annulé ou refusé : utilisez « Copier le texte ».'}return}
   $('cmsg').textContent='Téléchargement indisponible ici : utilisez « Copier le texte ».';return}
  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([exportText()],{type:'application/json'}));a.download='corrections-carnet.json';document.body.append(a);a.click();a.remove();$('cmsg').textContent='Fichier téléchargé.'}catch(e){$('cmsg').textContent='Téléchargement impossible ici : utilisez « Copier le texte ».'}};
-function hot(){window.claude?.hot?.snapshot?.(()=>({q:$('q').value,mode,id:cur?cur.id:null}))}
+function hot(){window.claude?.hot?.snapshot?.(()=>({q:$('q').value,mode,fav:favOnly,id:cur?cur.id:null}))}
 async function load(){
  const r=await fetch('songs.json');const tot=+r.headers.get('content-length')||2900000;const rd=r.body.getReader();let got=0,chunks=[];
  for(;;){const {done,value}=await rd.read();if(done)break;chunks.push(value);got+=value.length;$('pb').style.width=Math.min(100,got/tot*100)+'%'}
@@ -398,7 +412,8 @@ async function load(){
 }
 function boot(d){
  load().then(()=>{
-  if(d&&d.q){$('q').value=d.q}if(d&&d.mode)setMode(d.mode);
+  if(!Array.isArray(st.fav))st.fav=[];
+  if(d&&d.q){$('q').value=d.q}if(d&&d.mode)setMode(d.mode);if(d&&d.fav)favOnly=true;updFav();
   filter();
   const m=location.hash.match(/^#s(\d+)$/);
   if(m&&DB[+m[1]])openSong(DB[+m[1]],false);else if(d&&d.id!=null&&DB[d.id])openSong(DB[d.id]);
