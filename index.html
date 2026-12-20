@@ -200,7 +200,7 @@ function tr1(ch,k,flat){
  return nm(IDX[m[1]+m[2]]+k,flat)+rest+bass;
 }
 function songFlat(s){
- const id=s.id;if(st.acc[id]!==undefined)return st.acc[id];
+ const id=fkey(s);if(st.acc[id]!==undefined)return st.acc[id];
  let f=0,sh=0;for(const l of s.v[ver].b){for(const m of l.matchAll(/\{([A-G])([#b]?)/g)){if(m[2]=='b')f++;else if(m[2]=='#')sh++}}
  return f>sh;
 }
@@ -225,7 +225,7 @@ function renderBody(L,k,flat){
  return h;
 }
 function drawSong(){
- if(!cur)return;const k=st.tr[cur.id]||0,flat=songFlat(cur),v=cur.v[ver];
+ if(!cur)return;const k=st.tr[fkey(cur)]||0,flat=songFlat(cur),v=cur.v[ver];
  $('tv').textContent=(k>0?'+':'')+k;$('acc').textContent=flat?'♭':'♯';
  $('song').innerHTML=renderBody(v.b,k,flat);$('song').style.setProperty('--fs',st.fs+'px');
  const cs=chordSet(cur,k,flat);$('chl').innerHTML=cs.slice(0,40).map(c=>'<span>'+esc(c)+'</span>').join('');
@@ -248,9 +248,9 @@ function openSong(s,push=true){
  hot();
 }
 $('ver').onchange=e=>{ver=+e.target.value;closeEdit();drawSong();drawMeta()};
-const trans=d=>{if(!cur)return;let k=(st.tr[cur.id]||0)+d;if(k>11)k-=12;if(k<-11)k+=12;st.tr[cur.id]=k;save();drawSong();hot()};
-$('tm').onclick=()=>trans(-1);$('tp').onclick=()=>trans(1);$('t0').onclick=()=>{if(cur){delete st.tr[cur.id];save();drawSong();hot()}};
-$('acc').onclick=()=>{if(!cur)return;st.acc[cur.id]=!songFlat(cur);save();drawSong()};
+const trans=d=>{if(!cur)return;let k=(st.tr[fkey(cur)]||0)+d;if(k>11)k-=12;if(k<-11)k+=12;st.tr[fkey(cur)]=k;save();drawSong();hot()};
+$('tm').onclick=()=>trans(-1);$('tp').onclick=()=>trans(1);$('t0').onclick=()=>{if(cur){delete st.tr[fkey(cur)];save();drawSong();hot()}};
+$('acc').onclick=()=>{if(!cur)return;st.acc[fkey(cur)]=!songFlat(cur);save();drawSong()};
 $('fm').onclick=()=>{st.fs=Math.max(10,st.fs-1);save();drawSong()};$('fp').onclick=()=>{st.fs=Math.min(30,st.fs+1);save();drawSong()};
 $('stg').onclick=()=>{document.body.classList.toggle('stage');$('stg').classList.toggle('on')};
 $('back').onclick=()=>{stop();document.body.classList.remove('view-song');history.replaceState(null,'',location.pathname+location.search)};
@@ -348,7 +348,7 @@ function serialize(b){return b.map(l=>{if(l=='b')return'';const t=l[0],x=l.slice
 let SERV={},LOC={};
 try{LOC=JSON.parse(localStorage.getItem('carnet-corr')||'{}')}catch(e){}
 const saveLoc=()=>{try{localStorage.setItem('carnet-corr',JSON.stringify(LOC))}catch(e){}};
-const ckey=(s,vi)=>norm(s.oa||'')+'|'+norm(s.ot)+'|'+(s.v[vi].src[0]||vi);
+const ckey=(s,vi)=>{const src=s.v[vi].src[0]||vi,dup=s.v.slice(0,vi).some(v=>(v.src[0]||'')===src);return norm(s.oa||'')+'|'+norm(s.ot)+'|'+src+(dup?'#'+vi:'')};
 const same=(a,b)=>a.text===b.text&&a.t===b.t&&(a.a||'')===(b.a||'')&&(+a.capo||0)===(+b.capo||0);
 function applyAll(){
  for(const s of DB){
@@ -366,7 +366,7 @@ function openEdit(){
  if(!cur)return;stop();const s=cur,v=s.v[ver],k=ckey(s,ver),c=LOC[k]||SERV[k];
  $('et').value=s.t;$('ea').value=s.a||'';$('ec').value=v.capo||'';
  $('etx').value=c?c.text:serialize(v.ob);
- const tr=st.tr[s.id]||0;
+ const tr=st.tr[fkey(s)]||0;
  $('emsg').textContent=tr?'La chanson est affichée transposée ('+(tr>0?'+':'')+tr+') : la correction se fait dans la tonalité d\'origine.':'';
  $('erevert').hidden=!LOC[k];
  document.body.classList.add('editing');$('edit').hidden=false;preview();const ta=$('etx');ta.focus({preventScroll:true});ta.setSelectionRange(0,0);ta.scrollTop=0;$('edit').scrollTop=0;
