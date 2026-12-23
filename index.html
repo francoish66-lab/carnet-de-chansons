@@ -107,6 +107,27 @@ dialog::backdrop{background:rgba(20,10,12,.55)}
 .modes .favm[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#1c1416}
 .it .st{color:#d99a00;margin-inline-start:6px;font-size:13px}
 .it[aria-current=true] .st{color:var(--acc)}
+.song i{cursor:pointer;border-radius:3px}
+.song i:hover{background:var(--chip)}
+.chords span{cursor:pointer}
+.chords .dgb{font:700 13px Archivo,sans-serif;background:var(--red);color:#fff;border:0;border-radius:8px;padding:4px 10px;cursor:pointer}
+#dgpop{position:fixed;z-index:20;background:var(--bg);color:var(--ink);border:1.5px solid var(--line);border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.28);padding:12px 14px 10px;max-width:min(94vw,640px)}
+#dgpop.sheetpos{left:50%!important;transform:translateX(-50%);bottom:12px;top:auto!important;max-height:70vh;overflow:auto}
+#dgpop.wide{width:min(94vw,640px)}
+#dgpop.wide:not(.sheetpos){left:50%;top:50%;transform:translate(-50%,-50%);max-height:80vh;overflow:auto}
+#dgpop .dgx2{position:absolute;top:4px;right:6px;border:0;background:none;font-size:24px;line-height:1;color:var(--mute);width:36px;height:36px;cursor:pointer}
+#dgpop h3{margin:0 30px 8px 0;font-size:16px}
+.dggrid{display:flex;flex-wrap:wrap;gap:6px 14px}
+.dgc{display:flex;flex-direction:column;align-items:center;min-width:92px}
+.dgc b{font:700 18px JetBrains Mono,monospace;color:var(--redk)}
+.dgc small{font-size:12px;color:var(--mute)}
+.dgc p{margin:6px 0;color:var(--mute);font-size:13px}
+.dgsvg .dgs,.dgsvg .dgf{stroke:var(--mute);stroke-width:1.2}
+.dgsvg .dgn{fill:var(--ink)}
+.dgsvg .dgd{fill:var(--redk)}
+.dgsvg .dgo{fill:none;stroke:var(--ink);stroke-width:1.4}
+.dgsvg .dgx{fill:var(--mute);font:600 14px Archivo,sans-serif}
+.dgsvg .dgt{fill:var(--mute);font:700 12px JetBrains Mono,monospace}
 @media(max-width:1000px){.ework{grid-template-columns:1fr}.edit textarea{height:50vh}.eprev{height:auto;max-height:50vh}}
 @media(max-width:820px){
  .app{grid-template-columns:1fr}
@@ -116,6 +137,27 @@ dialog::backdrop{background:rgba(20,10,12,.55)}
  .head{padding:8px 16px 8px}.tools{padding:8px 16px;gap:8px 12px}.sheet{padding:16px 16px 60vh}
  .chords,.hint{padding-inline:16px}.edit{padding:12px 16px 40px}
  input[type=range]{width:100px}
+ .head{padding:4px 10px 4px;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:2px;align-items:center}
+ .back{display:inline-flex;align-items:center;justify-content:center;width:38px;height:40px;min-height:0;padding:0;font-size:22px}
+ .back .lbl{display:none}
+ .trow{align-items:center;gap:8px;min-width:0}
+ .head h2{font-size:21px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+ .favb{width:36px;height:36px;font-size:20px;margin:0;border-radius:10px}
+ .meta{grid-column:1/-1;font-size:12px;margin-top:0;flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;gap:0 10px;scrollbar-width:none;padding:0 2px 2px}
+ .tools{flex-wrap:nowrap;overflow-x:auto;padding:5px 10px;gap:4px 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+ .tools::-webkit-scrollbar,.meta::-webkit-scrollbar,.chords::-webkit-scrollbar{display:none}
+ .grpb{flex:none;gap:4px}
+ .grpb .lab{display:none}
+ .btn{min-width:38px;height:38px;border-radius:10px;font-size:16px!important;padding:0 8px}
+ .val{min-width:28px;font-size:14px}
+ input[type=range]{width:84px;height:38px}
+ select{height:38px;font-size:14px;max-width:160px}
+ .chords{flex-wrap:nowrap;overflow-x:auto;padding:5px 10px 0;gap:4px;scrollbar-width:none}
+ .chords span,.chords .dgb{flex:none;font-size:12px;padding:3px 7px}
+ .sheet{padding:10px 12px 60vh}
+ body.scrolled .meta,body.scrolled .chords{display:none}
+ .meta>*{margin-right:10px}.meta .src{display:none}
+ body.scrolled .head h2{font-size:18px}
 }
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 </style>
@@ -135,7 +177,7 @@ dialog::backdrop{background:rgba(20,10,12,.55)}
  <main id="main">
   <div class="load" id="load"><div>Chargement des chansons…<div class="bar"><i id="pb"></i></div></div></div>
   <div class="head">
-   <button class="back" id="back">← Liste des chansons</button>
+   <button class="back" id="back" aria-label="Liste des chansons">←<span class="lbl"> Liste des chansons</span></button>
    <div class="trow"><h2 id="ti">Choisissez une chanson</h2><button class="favb" id="favb" hidden aria-pressed="false" title="Ajouter aux favoris (touche F)" aria-label="Ajouter aux favoris">☆</button></div>
    <div class="meta" id="meta"></div>
   </div>
@@ -173,6 +215,7 @@ dialog::backdrop{background:rgba(20,10,12,.55)}
   <div class="sheet" id="sheet"><div class="empty" id="empty"><h2>Cherchez, choisissez, jouez.</h2><p>Tapez un titre ou un nom d'artiste à gauche. Chaque chanson s'affiche avec ses accords en notation anglaise, transposable demi-ton par demi-ton, avec défilement automatique.</p><p>Raccourcis : <b>+</b> / <b>−</b> transposer, <b>espace</b> défilement, <b>↑</b> / <b>↓</b> vitesse, <b>F</b> favori.</p></div><div class="song" id="song"></div></div>
  </main>
 </div>
+<div id="dgpop" hidden role="dialog" aria-label="Doigté"></div>
 <dialog id="cdlg"><div class="dlg">
  <h2>Mes corrections</h2>
  <p id="cdesc"></p>
@@ -214,6 +257,88 @@ function renderLine(l,k,flat){
  return out;
 }
 function chordSet(s,k,flat){const set=[];for(const l of s.v[ver].b)for(const m of l.matchAll(/\{([^}]*)\}/g)){const c=k?tr1(m[1],k,flat):m[1];if(!set.includes(c))set.push(c)}return set}
+// ---- diagrammes d'accords ----
+const DG_OPEN={
+ 'C:maj':['x',3,2,0,1,0],'C:7':['x',3,2,3,1,0],'C:maj7':['x',3,2,0,0,0],'C:add9':['x',3,2,0,3,0],'C:sus2':['x',3,0,0,1,'x'],'C:6':['x',3,2,2,1,0],'C:sus4':['x',3,3,0,1,1],'C:9':['x',3,2,3,3,3],
+ 'D:maj':['x','x',0,2,3,2],'D:m':['x','x',0,2,3,1],'D:7':['x','x',0,2,1,2],'D:m7':['x','x',0,2,1,1],'D:maj7':['x','x',0,2,2,2],'D:sus4':['x','x',0,2,3,3],'D:sus2':['x','x',0,2,3,0],'D:6':['x','x',0,2,0,2],'D:m6':['x','x',0,2,0,1],'D:7sus4':['x','x',0,2,1,3],'D:dim':['x','x',0,1,3,1],'D:m7b5':['x','x',0,1,1,1],
+ 'G:maj':[3,2,0,0,0,3],'G:7':[3,2,0,0,0,1],'G:maj7':[3,2,0,0,0,2],'G:6':[3,2,0,0,0,0],'G:sus4':[3,'x',0,0,1,3],'G:sus2':[3,0,0,0,3,3],'G:add9':[3,0,0,2,0,3],'G:9':[3,'x',0,2,0,1],
+ 'B:7':['x',2,1,2,0,2],'F:maj7':['x','x',3,2,1,0],'E:9':[0,2,0,1,0,2],'A:9':['x',0,2,4,2,3],'A:add9':['x',0,2,4,2,0]
+};
+const DG_E={maj:[0,2,2,1,0,0],m:[0,2,2,0,0,0],'7':[0,2,0,1,0,0],m7:[0,2,0,0,0,0],maj7:[0,'x',1,1,0,'x'],'6':[0,2,2,1,2,0],m6:[0,2,2,0,2,0],sus4:[0,2,2,2,0,0],'7sus4':[0,2,0,2,0,0],'5':[0,2,2,'x','x','x'],'9':[0,2,0,1,0,2],add9:[0,2,2,1,0,2],m9:[0,2,0,0,0,2],dim:[0,1,2,0,'x','x'],dim7:[0,'x',-1,0,-1,'x'],m7b5:[0,'x',0,0,-1,'x'],aug:[0,3,2,1,1,0],mM7:[0,2,1,0,0,0]};
+const DG_A={maj:['x',0,2,2,2,0],m:['x',0,2,2,1,0],'7':['x',0,2,0,2,0],m7:['x',0,2,0,1,0],maj7:['x',0,2,1,2,0],'6':['x',0,2,2,2,2],m6:['x',0,2,2,1,2],sus4:['x',0,2,2,3,0],sus2:['x',0,2,2,0,0],'7sus4':['x',0,2,0,3,0],'5':['x',0,2,2,'x','x'],'9':['x',0,-1,0,0,0],dim:['x',0,1,2,1,'x'],dim7:['x',0,1,-1,1,-1],m7b5:['x',0,1,0,1,'x'],mM7:['x',0,2,1,1,0],m9:['x',0,-2,0,0,'x'],madd9:['x',0,2,4,1,0]};
+const DG_SIMPLER={dim7:'dim',m9:'m7',add9:'maj','9':'7',aug:'maj',mM7:'m',sus2:'maj','6':'maj',m6:'m','7sus4':'7',m7b5:'m7','5':'maj',dim:'m',madd9:'m'};
+const DG_Q=[[/^(M|maj|Maj)?$/,'maj'],[/^5$/,'5'],[/^(m|min|-)$/,'m'],[/^(m|min|-)(maj7|M7|7M|7maj|Maj7)$/,'mM7'],[/^(maj7|M7|7M|Maj7|7maj|Δ7?)$/,'maj7'],
+ [/^(m7|min7|-7)$/,'m7'],[/^(m7b5|m7\/5b|ø7?|m7-5|-7b5|m75b|m7\(b5\))$/,'m7b5'],[/^(dim|°|o|mb5|m5b|m-5|m\(b5\))$/,'dim'],[/^(dim7|°7|o7)$/,'dim7'],
+ [/^(aug|\+|5\+|5#|#5|\+5|aug5)$/,'aug'],[/^(7|dom7)$/,'7'],[/^(sus|sus4|4)$/,'sus4'],[/^(sus2|2)$/,'sus2'],[/^(7sus4|7sus|74|7\/4|sus7|7\(4\))$/,'7sus4'],
+ [/^6$/,'6'],[/^(m6|min6)$/,'m6'],[/^(add9|add2|\(add9\)|\(9\)|add)$/,'add9'],[/^(9|7\/9|79|7add9|7\(9\))$/,'9'],[/^(m9|m7\/9|m79|m\(9\))$/,'m9'],[/^(madd9|m2|madd2|m\/9)$/,'madd9']];
+function dgQual(r){
+ const q=r.replace(/\(?[x×]\d+\)?$/,'').replace(/[\s()*]/g,'');
+ for(const [re,k] of DG_Q)if(re.test(q))return {q:k,simp:false};
+ let k;
+ if(/^(m|min|-)(?!aj)/.test(q))k=/7|9|11|13/.test(q)?'m7':'m';
+ else if(/maj7|7M|M7|maj9|M9/.test(q))k='maj7';
+ else if(/^(dim|°)/.test(q))k='dim7';
+ else if(/sus4|sus/.test(q))k='sus4';
+ else if(/7|9|11|13/.test(q))k='7';
+ else if(/^6/.test(q))k='6';
+ else k='maj';
+ return {q:k,simp:true};
+}
+function dgPlace(t,r){
+ const nums=t.filter(v=>v!=='x');if(Math.min(...nums)+r<0)r+=12;
+ return {f:t.map(v=>v==='x'?'x':v+r),r,t};
+}
+function dgShape(name){
+ const m=name.match(/^([A-G][#b]?)(.*)$/);if(!m||IDX[m[1]]==null)return null;
+ let rest=m[2],bass=null;const bm=rest.match(/^(.*)\/([A-G][#b]?)$/);if(bm){rest=bm[1];bass=bm[2]}
+ let {q,simp}=dgQual(rest);const n=IDX[m[1]];const root=SH[n];const rootFl=FL[n];
+ for(let tries=0;tries<4;tries++){
+  const c=[];
+  const op=DG_OPEN[root+':'+q]||DG_OPEN[rootFl+':'+q];if(op)c.push({f:op,r:0,open:true});
+  if(DG_E[q])c.push(dgPlace(DG_E[q],(n-4+12)%12));
+  if(DG_A[q])c.push(dgPlace(DG_A[q],(n-9+12)%12));
+  if(c.length){
+   const score=s=>{const ns=s.f.filter(v=>v!=='x');return (s.open?-10:0)+Math.max(...ns)+(s.r>0?2:0)};
+   c.sort((a,b)=>score(a)-score(b));const s=c[0];
+   let barre=null;
+   if(!s.open&&s.r>0){const idx=s.t.map((v,i)=>v===0?i:-1).filter(i=>i>=0);const played=s.t.map((v,i)=>v!=='x'?i:-1).filter(i=>i>=0);
+    if(idx.length>=2&&idx[0]==played[0])barre={fret:s.r,from:idx[0],to:idx[idx.length-1]}}
+   return {f:s.f,barre,simp,q,bass,base:q};
+  }
+  q=DG_SIMPLER[q]||'maj';simp=true;
+ }
+ return null;
+}
+function dgSVG(sh,size){
+ const W=size||118,H=Math.round(W*1.18),L=W*0.17,R=W*0.93,T=H*0.2,B=H*0.95;const sx=(R-L)/5,NF=5,fy=(B-T)/NF;
+ const nums=sh.f.filter(v=>v!=='x'&&v>0);const maxF=nums.length?Math.max(...nums):0,minF=nums.length?Math.min(...nums):0;
+ const base=maxF<=5?1:minF;
+ let s='<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" role="img" aria-hidden="true" class="dgsvg">';
+ for(let i=0;i<6;i++)s+='<line x1="'+(L+i*sx)+'" y1="'+T+'" x2="'+(L+i*sx)+'" y2="'+B+'" class="dgs"/>';
+ for(let j=0;j<=NF;j++)s+='<line x1="'+L+'" y1="'+(T+j*fy)+'" x2="'+R+'" y2="'+(T+j*fy)+'" class="dgf"/>';
+ if(base==1)s+='<rect x="'+(L-1)+'" y="'+(T-W*0.035)+'" width="'+(R-L+2)+'" height="'+(W*0.035)+'" class="dgn"/>';
+ else s+='<text x="'+(L-W*0.05)+'" y="'+(T+fy*0.68)+'" text-anchor="end" class="dgt">'+base+'</text>';
+ const r=sx*0.34;
+ if(sh.barre){const y=T+(sh.barre.fret-base+0.5)*fy;s+='<rect x="'+(L+sh.barre.from*sx-r)+'" y="'+(y-r)+'" width="'+((sh.barre.to-sh.barre.from)*sx+2*r)+'" height="'+(2*r)+'" rx="'+r+'" class="dgd"/>'}
+ sh.f.forEach((v,i)=>{const x=L+i*sx;
+  if(v==='x')s+='<text x="'+x+'" y="'+(T-W*0.07)+'" text-anchor="middle" class="dgx">×</text>';
+  else if(v===0)s+='<circle cx="'+x+'" cy="'+(T-W*0.1)+'" r="'+(r*0.75)+'" class="dgo"/>';
+  else if(!(sh.barre&&v==sh.barre.fret&&i>=sh.barre.from&&i<=sh.barre.to))s+='<circle cx="'+x+'" cy="'+(T+(v-base+0.5)*fy)+'" r="'+r+'" class="dgd"/>';
+ });
+ return s+'</svg>';
+}
+function dgCard(name,small){
+ const sh=dgShape(name);
+ if(!sh)return '<div class="dgc"><b>'+esc(name)+'</b><p>Doigté inconnu</p></div>';
+ const notes=[];if(sh.simp)notes.push('simplifié');if(sh.bass)notes.push('basse '+esc(sh.bass));
+ return '<div class="dgc"><b>'+esc(name)+'</b>'+dgSVG(sh,small?92:132)+(notes.length?'<small>'+notes.join(' · ')+'</small>':'')+'</div>';
+}
+function dgOpen(html,anchor,wide){
+ const p=$('dgpop');p.innerHTML='<button class="dgx2" aria-label="Fermer">×</button>'+html;p.classList.toggle('wide',!!wide);p.hidden=false;
+ if(innerWidth>820&&anchor&&!wide){const a=anchor.getBoundingClientRect(),w=p.offsetWidth,h=p.offsetHeight;let x=a.left+a.width/2-w/2,y=a.bottom+8;if(y+h>innerHeight-8)y=a.top-h-8;x=Math.max(8,Math.min(innerWidth-w-8,x));y=Math.max(8,y);p.style.left=x+'px';p.style.top=y+'px';p.classList.remove('sheetpos')}
+ else{p.style.left='';p.style.top='';p.classList.add('sheetpos')}
+}
+function dgClose(){$('dgpop').hidden=true}
 function renderBody(L,k,flat){
  let h='';
  for(let i=0;i<L.length;i++){
@@ -228,16 +353,16 @@ function drawSong(){
  if(!cur)return;const k=st.tr[fkey(cur)]||0,flat=songFlat(cur),v=cur.v[ver];
  $('tv').textContent=(k>0?'+':'')+k;$('acc').textContent=flat?'♭':'♯';
  $('song').innerHTML=renderBody(v.b,k,flat);$('song').style.setProperty('--fs',st.fs+'px');
- const cs=chordSet(cur,k,flat);$('chl').innerHTML=cs.slice(0,40).map(c=>'<span>'+esc(c)+'</span>').join('');
+ const cs=chordSet(cur,k,flat);$('chl').innerHTML=(cs.length?'<button class="dgb" id="dgall" title="Voir les doigtés de tous les accords de la chanson">Doigtés</button>':'')+cs.slice(0,40).map(c=>'<span>'+esc(c)+'</span>').join('');
 }
 function drawMeta(){
  const s=cur,v=s.v[ver],capo=v.capo;
  $('ti').textContent=s.t;
- $('meta').innerHTML=(s.a?'<a id="ma">'+esc(s.a)+'</a>':'<span>Artiste inconnu</span>')+(capo?'<span>Capo '+capo+'</span>':'')+'<span>Fichier : '+esc(v.src.join(', '))+'</span>'+(v.corr=='l'?'<span class="corr">✎ Corrigée sur cet appareil</span>':v.corr=='s'?'<span class="corr">✎ Corrigée</span>':'');
+ $('meta').innerHTML=(s.a?'<a id="ma">'+esc(s.a)+'</a>':'<span>Artiste inconnu</span>')+(capo?'<span>Capo '+capo+'</span>':'')+'<span class="src">Fichier : '+esc(v.src.join(', '))+'</span>'+(v.corr=='l'?'<span class="corr">✎ Corrigée sur cet appareil</span>':v.corr=='s'?'<span class="corr">✎ Corrigée</span>':'');
  const ma=$('ma');if(ma)ma.onclick=()=>{setMode('a');$('q').value=s.a;filter();document.body.classList.remove('view-song')};
 }
 function openSong(s,push=true){
- cur=s;ver=0;stop();$('empty').hidden=true;$('tools').hidden=false;
+ dgClose();cur=s;ver=0;stop();$('empty').hidden=true;$('tools').hidden=false;
  closeEdit();drawMeta();updFav();
  $('verw').hidden=s.v.length<2;$('ver').innerHTML=s.v.map((v,i)=>'<option value="'+i+'">'+(i+1)+' — '+esc(v.src[0])+'</option>').join('');
  drawSong();$('sheet').scrollTop=0;st.last=s.id;save();
@@ -381,7 +506,16 @@ function saveEdit(){
  saveLoc();applyAll();updCorrBtn();closeEdit();drawSong();drawMeta();filter();
 }
 function revertEdit(){const k=ckey(cur,ver);delete LOC[k];saveLoc();applyAll();updCorrBtn();closeEdit();drawSong();drawMeta();filter()}
-$('edb').onclick=openEdit;$('esave').onclick=saveEdit;$('ecancel').onclick=()=>{closeEdit();drawSong()};$('erevert').onclick=revertEdit;
+$('edb').onclick=openEdit;
+$('song').addEventListener('click',e=>{const i=e.target.closest('i');if(i){e.stopPropagation();dgOpen(dgCard(i.textContent.trim()),i)}});
+$('chl').addEventListener('click',e=>{
+ if(e.target.id=='dgall'){e.stopPropagation();const k=st.tr[fkey(cur)]||0,cs=chordSet(cur,k,songFlat(cur));dgOpen('<h3>Doigtés · '+esc(cur.t)+'</h3><div class="dggrid">'+cs.map(c=>dgCard(c,true)).join('')+'</div>',null,true);return}
+ const sp=e.target.closest('span');if(sp){e.stopPropagation();dgOpen(dgCard(sp.textContent.trim()),sp)}});
+$('dgpop').addEventListener('click',e=>{if(e.target.closest('.dgx2'))dgClose();e.stopPropagation()});
+document.addEventListener('click',()=>{if(!$('dgpop').hidden)dgClose()});
+addEventListener('keydown',e=>{if(e.key=='Escape')dgClose()});
+$('sheet').addEventListener('scroll',()=>{if(!$('dgpop').hidden&&!$('dgpop').classList.contains('wide')&&innerWidth>820)dgClose()},{passive:true});
+let scd=false;$('sheet').addEventListener('scroll',()=>{const t=$('sheet').scrollTop,n=t>60?true:t<8?false:scd;if(n!=scd){scd=n;document.body.classList.toggle('scrolled',n)}},{passive:true});$('esave').onclick=saveEdit;$('ecancel').onclick=()=>{closeEdit();drawSong()};$('erevert').onclick=revertEdit;
 $('etx').addEventListener('input',preview);
 $('etx').addEventListener('keydown',e=>{if(e.key=='Tab'){e.preventDefault();document.execCommand('insertText',false,'  ')}if((e.ctrlKey||e.metaKey)&&e.key=='s'){e.preventDefault();saveEdit()}});
 function exportText(){return JSON.stringify({'carnet-corrections':1,corrections:LOC},null,1)}
