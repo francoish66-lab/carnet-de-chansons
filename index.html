@@ -371,7 +371,7 @@ function openSong(s,push=true){
  dgClose();cur=s;ver=0;stop();$('empty').hidden=true;$('tools').hidden=false;
  closeEdit();drawMeta();updFav();
  $('verw').hidden=s.v.length<2;$('ver').innerHTML=s.v.map((v,i)=>'<option value="'+i+'">'+(i+1)+' — '+esc(v.src[0])+'</option>').join('');
- drawSong();$('sheet').scrollTop=0;st.last=s.id;save();
+ drawSong();$('sheet').scrollTop=0;st.last=fkey(s);save();
  document.querySelectorAll('.it[aria-current=true]').forEach(e=>e.removeAttribute('aria-current'));
  const el=document.querySelector('.it[data-i="'+s.id+'"]');if(el)el.setAttribute('aria-current','true');
  document.body.classList.add('view-song');
@@ -563,7 +563,7 @@ function boot(d){
   filter();
   const m=location.hash.match(/^#s(\d+)$/);
   if(m&&DB[+m[1]])openSong(DB[+m[1]],false);else if(d&&d.id!=null&&DB[d.id])openSong(DB[d.id]);
-  else if(innerWidth>820&&st.last!=null&&DB[st.last])openSong(DB[st.last]);
+  else if(innerWidth>820&&typeof st.last=='string'){const ls=DB.find(x=>fkey(x)==st.last);if(ls)openSong(ls)}
  }).catch(e=>{$('load').textContent='Impossible de charger les chansons.'});
 }
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
