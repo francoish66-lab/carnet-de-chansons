@@ -101,6 +101,9 @@ dialog::backdrop{background:rgba(20,10,12,.55)}
 .dlg ul{margin:0;padding-left:20px;max-height:180px;overflow:auto}
 .dlg textarea{width:100%;height:180px;font:12px/1.35 "JetBrains Mono",monospace;border:1.5px solid var(--line);border-radius:10px;padding:8px;background:var(--chip);color:var(--ink)}
 .trow{display:flex;align-items:flex-start;gap:12px}
+.fsb{display:none}
+.sheet{touch-action:pan-x pan-y}
+button{-webkit-tap-highlight-color:transparent}
 .favb{flex:none;width:48px;height:48px;margin-top:2px;border-radius:12px;border:1.5px solid var(--line);background:var(--chip);color:var(--redk);font-size:26px;line-height:1}
 .favb[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#7a4a00}
 .modes .favm{border-color:var(--acc);color:#fff}
@@ -143,6 +146,9 @@ dialog::backdrop{background:rgba(20,10,12,.55)}
  .trow{align-items:center;gap:8px;min-width:0}
  .head h2{font-size:21px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
  .favb{width:36px;height:36px;font-size:20px;margin:0;border-radius:10px}
+ body.view-song .fsb{display:inline-flex;align-items:center;justify-content:center;flex:none;width:36px;height:36px;border-radius:10px;border:1.5px solid var(--line);background:var(--chip);color:var(--ink);font:700 14px Archivo,sans-serif;padding:0}
+ #fp2{font-size:17px}
+ #fm,#fp{display:none}
  .meta{grid-column:1/-1;font-size:12px;margin-top:0;flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;gap:0 10px;scrollbar-width:none;padding:0 2px 2px}
  .tools{flex-wrap:nowrap;overflow-x:auto;padding:5px 10px;gap:4px 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
  .tools::-webkit-scrollbar,.meta::-webkit-scrollbar,.chords::-webkit-scrollbar{display:none}
@@ -178,7 +184,7 @@ dialog::backdrop{background:rgba(20,10,12,.55)}
   <div class="load" id="load"><div>Chargement des chansons…<div class="bar"><i id="pb"></i></div></div></div>
   <div class="head">
    <button class="back" id="back" aria-label="Liste des chansons">←<span class="lbl"> Liste des chansons</span></button>
-   <div class="trow"><h2 id="ti">Choisissez une chanson</h2><button class="favb" id="favb" hidden aria-pressed="false" title="Ajouter aux favoris (touche F)" aria-label="Ajouter aux favoris">☆</button></div>
+   <div class="trow"><h2 id="ti">Choisissez une chanson</h2><button class="fsb" id="fm2" aria-label="Texte plus petit" title="Texte plus petit">A−</button><button class="fsb" id="fp2" aria-label="Texte plus grand" title="Texte plus grand">A+</button><button class="favb" id="favb" hidden aria-pressed="false" title="Ajouter aux favoris (touche F)" aria-label="Ajouter aux favoris">☆</button></div>
    <div class="meta" id="meta"></div>
   </div>
   <div class="tools" id="tools" hidden>
@@ -376,12 +382,17 @@ $('ver').onchange=e=>{ver=+e.target.value;closeEdit();drawSong();drawMeta()};
 const trans=d=>{if(!cur)return;let k=(st.tr[fkey(cur)]||0)+d;if(k>11)k-=12;if(k<-11)k+=12;st.tr[fkey(cur)]=k;save();drawSong();hot()};
 $('tm').onclick=()=>trans(-1);$('tp').onclick=()=>trans(1);$('t0').onclick=()=>{if(cur){delete st.tr[fkey(cur)];save();drawSong();hot()}};
 $('acc').onclick=()=>{if(!cur)return;st.acc[fkey(cur)]=!songFlat(cur);save();drawSong()};
-$('fm').onclick=()=>{st.fs=Math.max(10,st.fs-1);save();drawSong()};$('fp').onclick=()=>{st.fs=Math.min(30,st.fs+1);save();drawSong()};
+const setFs=v=>{st.fs=Math.max(10,Math.min(34,Math.round(v)));save();$('song').style.setProperty('--fs',st.fs+'px')};
+$('fm').onclick=$('fm2').onclick=()=>setFs(st.fs-1);$('fp').onclick=$('fp2').onclick=()=>setFs(st.fs+1);
+{let d0=0,f0=0;const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);const sh=$('sheet');
+ sh.addEventListener('touchstart',e=>{if(e.touches.length==2){d0=dist(e.touches);f0=st.fs}},{passive:true});
+ sh.addEventListener('touchmove',e=>{if(e.touches.length==2&&d0){e.preventDefault();setFs(f0*dist(e.touches)/d0)}},{passive:false});
+ sh.addEventListener('touchend',e=>{if(e.touches.length<2)d0=0},{passive:true});}
 $('stg').onclick=()=>{document.body.classList.toggle('stage');$('stg').classList.toggle('on')};
 $('back').onclick=()=>{stop();document.body.classList.remove('view-song');history.replaceState(null,'',location.pathname+location.search)};
 // auto-scroll
 let raf=0,lastT=0,acc=0,lock=null;
-const pxs=()=>6+st.sp*st.sp*0.9+st.sp*3;
+const pxs=()=>1.5*Math.pow(1.22,st.sp-1);
 function step(t){const sh=$('sheet');if(lastT){acc+=pxs()*(t-lastT)/1000;const n=Math.floor(acc);if(n){sh.scrollTop+=n;acc-=n}}lastT=t;
  if(sh.scrollTop+sh.clientHeight>=sh.scrollHeight-2){stop();return}raf=requestAnimationFrame(step)}
 async function start(){if(raf||!cur)return;lastT=0;acc=0;raf=requestAnimationFrame(step);$('play').textContent='❚❚';$('play').classList.add('on');$('play').setAttribute('aria-label','Arrêter le défilement');try{lock=await navigator.wakeLock?.request('screen')}catch(e){}}
