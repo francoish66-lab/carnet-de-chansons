@@ -547,7 +547,7 @@ $('cdl').onclick=async()=>{
  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([exportText()],{type:'application/json'}));a.download='corrections-carnet.json';document.body.append(a);a.click();a.remove();$('cmsg').textContent='Fichier téléchargé.'}catch(e){$('cmsg').textContent='Téléchargement impossible ici : utilisez « Copier le texte ».'}};
 function hot(){window.claude?.hot?.snapshot?.(()=>({q:$('q').value,mode,fav:favOnly,id:cur?cur.id:null}))}
 async function load(){
- const r=await fetch('songs.json');const tot=+r.headers.get('content-length')||2900000;const rd=r.body.getReader();let got=0,chunks=[];
+ const r=await fetch('songs.json',{cache:'no-cache'});const tot=+r.headers.get('content-length')||2900000;const rd=r.body.getReader();let got=0,chunks=[];
  for(;;){const {done,value}=await rd.read();if(done)break;chunks.push(value);got+=value.length;$('pb').style.width=Math.min(100,got/tot*100)+'%'}
  const buf=new Uint8Array(got);let o=0;for(const c of chunks){buf.set(c,o);o+=c.length}
  DB=JSON.parse(new TextDecoder().decode(buf));DB.forEach((s,i)=>{s.id=i;s.ot=s.t;s.oa=s.a;s.v.forEach(v=>{v.ob=v.b;v.ocapo=v.capo});s.nt=norm(s.t);s.na=norm(s.a||'')});
