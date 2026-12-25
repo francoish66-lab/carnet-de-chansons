@@ -6,7 +6,7 @@ Interface pour rechercher et afficher des tablatures de guitare : paroles avec l
 ## Utiliser l'interface
 
 - `index.html` : la page.
-- `songs.json` : toutes les chansons (915 titres), chargées par la page.
+- `songs.json` : toutes les chansons (913 titres), chargées par la page.
 - Doigtés : toucher un accord affiche son doigté à la guitare (en tenant compte de la transposition) ; le bouton « Doigtés » montre tous ceux de la chanson. Les accords rares sont ramenés à l'accord de base le plus proche (« simplifié »).
 - Sur téléphone, l'en-tête est compact et les boutons défilent horizontalement ; il se replie encore quand on fait défiler la chanson.
 
